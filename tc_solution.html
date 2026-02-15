@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TC Solution — Software Development Company</title>
+<meta name="description" content="TC Solution crafts high-performance software, apps, and digital experiences that drive growth. Based in Bawal, Haryana, India.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#050810; --bg2:#080d1a; --bg3:#0b1224;
+  --accent:#00e5ff; --accent2:#7b5ea7; --gold:#f0c060;
+  --text:#e8ecf5; --muted:#7a85a0;
+  --card:rgba(255,255,255,0.04); --card-h:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08); --border-a:rgba(0,229,255,0.25);
+  --glow:0 0 40px rgba(0,229,255,0.2);
+  --nav-h:76px; --r:16px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none;}
+a{text-decoration:none;color:inherit;}
+img{max-width:100%;display:block;}
+button{font-family:'DM Sans',sans-serif;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--accent2);border-radius:2px;}
+
+/* CURSOR */
+.cursor-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);mix-blend-mode:screen;}
+.cursor-ring{width:38px;height:38px;border:1.5px solid rgba(0,229,255,0.5);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s,background .3s;}
+.cursor-ring.h{width:58px;height:58px;border-color:rgba(0,229,255,.9);background:rgba(0,229,255,.05);}
+.cursor-ring.c{transform:translate(-50%,-50%) scale(.85);}
+@media(pointer:coarse){.cursor-dot,.cursor-ring{display:none;}body{cursor:auto;}button,a{cursor:pointer;}}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9998;opacity:.35;}
+
+/* PARTICLE */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--nav-h);padding:0 60px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,rgba(5,8,16,.97),transparent);backdrop-filter:blur(16px);border-bottom:1px solid transparent;transition:border-color .4s,background .4s;}
+nav.sc{border-bottom-color:var(--border);background:rgba(5,8,16,.95);box-shadow:0 8px 40px rgba(0,0,0,.4);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-.5px;display:flex;align-items:center;gap:10px;cursor:none;user-select:none;}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#000;font-weight:900;box-shadow:0 4px 16px rgba(0,229,255,.3);transition:transform .3s,box-shadow .3s;}
+.logo:hover .logo-icon{transform:rotate(-8deg) scale(1.1);box-shadow:var(--glow);}
+.logo .sol{color:var(--accent);}
+.nav-links{display:flex;align-items:center;gap:36px;list-style:none;}
+.nav-links a{color:var(--muted);font-size:14px;font-weight:500;transition:color .2s;position:relative;padding-bottom:2px;}
+.nav-links a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--accent);transition:width .3s;}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{width:100%;}
+.btn-nav{background:transparent;border:1px solid var(--border);color:var(--text);padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600;cursor:none;transition:all .3s;white-space:nowrap;}
+.btn-nav:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow);background:rgba(0,229,255,.05);}
+/* Hamburger */
+.ham{display:none;flex-direction:column;gap:5px;cursor:none;padding:6px;background:none;border:none;}
+.ham span{display:block;width:24px;height:2px;background:var(--text);border-radius:2px;transition:all .3s;transform-origin:center;}
+.ham.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.ham.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.ham.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+/* Mobile drawer */
+.mob-nav{display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:rgba(5,8,16,.98);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:24px 30px 32px;z-index:999;transform:translateY(-20px);opacity:0;transition:transform .35s ease,opacity .35s ease;pointer-events:none;}
+.mob-nav.open{transform:translateY(0);opacity:1;pointer-events:all;}
+.mob-nav ul{list-style:none;display:flex;flex-direction:column;gap:4px;margin-bottom:24px;}
+.mob-nav ul a{display:block;padding:13px 0;font-size:19px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);transition:color .2s;}
+.mob-nav ul a:hover{color:var(--accent);}
+.mob-cta{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),#009ab8);color:#000;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:.03em;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:calc(var(--nav-h) + 48px) 60px 80px;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 70% 50%,rgba(0,229,255,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 70% at 15% 85%,rgba(123,94,167,.09) 0%,transparent 60%),radial-gradient(ellipse 35% 45% at 85% 10%,rgba(240,192,96,.05) 0%,transparent 55%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,229,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.03) 1px,transparent 1px);background-size:64px 64px;animation:gridMove 25s linear infinite;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);}
+@keyframes gridMove{0%{background-position:0 0;}100%{background-position:64px 64px;}}
+.hero-inner{display:grid;grid-template-columns:1fr 460px;gap:60px;align-items:center;width:100%;position:relative;z-index:2;}
+.hero-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);border-radius:100px;padding:9px 20px;font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:32px;opacity:0;animation:fadeUp .8s ease .2s forwards;}
+.hero-badge .dot{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s ease infinite;box-shadow:0 0 6px var(--accent);}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(42px,6.5vw,88px);font-weight:800;line-height:1;letter-spacing:-3px;margin-bottom:28px;opacity:0;animation:fadeUp .9s ease .4s forwards;}
+.hero h1 .line{display:block;}
+.hero h1 .ag{background:linear-gradient(90deg,var(--accent),#60b8ff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200%;animation:gshift 5s ease infinite 1.5s;}
+@keyframes gshift{0%{background-position:0%;}50%{background-position:100%;}100%{background-position:0%;}}
+.hero-p{font-size:clamp(15px,1.5vw,18px);color:var(--muted);line-height:1.75;max-width:500px;margin-bottom:48px;font-weight:300;opacity:0;animation:fadeUp .9s ease .6s forwards;}
+.hero-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;opacity:0;animation:fadeUp .9s ease .8s forwards;}
+.hero-metrics{display:flex;gap:28px;margin-top:52px;opacity:0;animation:fadeUp .9s ease 1s forwards;flex-wrap:wrap;align-items:center;}
+.m-num{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;letter-spacing:-1px;}
+.m-num span{color:var(--accent);}
+.m-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;}
+.m-div{width:1px;height:40px;background:var(--border);}
+
+/* Hero visual */
+.hero-vis{position:relative;opacity:0;animation:fadeL 1s ease .9s forwards;}
+@keyframes fadeL{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+.code-card{background:rgba(8,13,26,.88);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px;backdrop-filter:blur(24px);box-shadow:0 32px 100px rgba(0,0,0,.5),var(--glow);position:relative;overflow:hidden;}
+.code-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:shim 3.5s ease-in-out infinite;}
+@keyframes shim{0%,100%{opacity:0;transform:scaleX(.2);}50%{opacity:1;transform:scaleX(1);}}
+.code-hdr{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+.c-dots{display:flex;gap:7px;}
+.c-dots span{width:12px;height:12px;border-radius:50%;}
+.c-dots span:nth-child(1){background:#ff5f57;}
+.c-dots span:nth-child(2){background:#ffbd2e;}
+.c-dots span:nth-child(3){background:#28c840;}
+.c-title{font-family:'Courier New',monospace;font-size:12px;color:var(--muted);}
+.cl{font-family:'Courier New',monospace;font-size:13px;line-height:2.1;display:flex;gap:14px;}
+.cn{color:#2e3652;min-width:18px;text-align:right;}
+.kw{color:#c792ea;}.fn{color:#82aaff;}.str{color:#c3e88d;}.pu{color:#89ddff;}.ob{color:var(--gold);}.cm{color:#4a5280;font-style:italic;}
+.cur{display:inline-block;width:2px;height:15px;background:var(--accent);vertical-align:middle;animation:blink 1s ease infinite;margin-left:2px;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.tech-strip{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;}
+.tb{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.15);border-radius:100px;padding:5px 13px;font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.05em;}
+/* stat pills */
+.sp{position:absolute;background:rgba(5,8,16,.9);border:1px solid rgba(0,229,255,.2);border-radius:14px;padding:14px 20px;backdrop-filter:blur(16px);white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.4),var(--glow);}
+.sp .sn{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:var(--accent);}
+.sp .sl{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.06em;}
+.p1{top:-52px;right:-10px;animation:f1 5s ease-in-out infinite;}
+.p2{bottom:-38px;left:-24px;animation:f2 6.5s ease-in-out infinite;}
+@keyframes f1{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+@keyframes f2{0%,100%{transform:translateY(0);}50%{transform:translateY(12px);}}
+/* scroll hint */
+.scroll-hint{position:absolute;bottom:32px;left:60px;display:flex;align-items:center;gap:12px;opacity:0;animation:fadeUp 1s ease 1.4s forwards;}
+.s-mouse{width:22px;height:34px;border:1.5px solid var(--border);border-radius:12px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;}
+.s-mouse::after{content:'';display:block;width:4px;height:8px;background:var(--accent);border-radius:2px;animation:sb 2s ease infinite;}
+@keyframes sb{0%,100%{transform:translateY(0);opacity:1;}60%{transform:translateY(10px);opacity:0;}61%{transform:translateY(-2px);opacity:0;}}
+.scroll-hint span{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+
+/* BUTTONS */
+.btn-p{background:linear-gradient(135deg,var(--accent),#009ab8);color:#000;padding:15px 34px;border-radius:10px;font-weight:700;font-size:15px;border:none;cursor:none;transition:all .3s;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+.btn-p::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent);opacity:0;transition:opacity .3s;}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,229,255,.45);}
+.btn-p:hover::before{opacity:1;}
+.btn-g{display:inline-flex;align-items:center;gap:10px;color:var(--text);font-size:15px;font-weight:500;cursor:none;transition:all .3s;background:none;border:none;white-space:nowrap;}
+.btn-g:hover{color:var(--accent);gap:14px;}
+.ca{width:42px;height:42px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .3s;flex-shrink:0;}
+.btn-g:hover .ca{border-color:var(--accent);background:rgba(0,229,255,.1);}
+
+/* MARQUEE */
+.mq-sec{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2);position:relative;}
+.mq-sec::before,.mq-sec::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;}
+.mq-sec::before{left:0;background:linear-gradient(to right,var(--bg2),transparent);}
+.mq-sec::after{right:0;background:linear-gradient(to left,var(--bg2),transparent);}
+.mq-track{display:flex;animation:mq 28s linear infinite;width:max-content;}
+.mq-sec:hover .mq-track{animation-play-state:paused;}
+.mq-item{display:flex;align-items:center;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap;letter-spacing:-.3px;text-transform:uppercase;padding:22px 28px;transition:color .3s;}
+.mq-item:hover{color:var(--accent);}
+.mq-sep{color:var(--accent);font-size:18px;margin:0 4px;opacity:.5;}
+@keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* SECTIONS */
+section{padding:110px 60px;position:relative;}
+.stag{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;}
+.stag::before{content:'';width:24px;height:1.5px;background:linear-gradient(90deg,var(--accent),transparent);}
+.stit{font-family:'Syne',sans-serif;font-size:clamp(30px,4vw,52px);font-weight:800;letter-spacing:-2px;line-height:1.05;margin-bottom:20px;}
+.ssub{font-size:17px;color:var(--muted);line-height:1.75;max-width:520px;font-weight:300;}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(44px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+.rv.vi{opacity:1;transform:translateY(0);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+/* SERVICES */
+.svc-bg{background:var(--bg2);}
+.svc-hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px;gap:40px;flex-wrap:wrap;}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.sc{background:var(--bg2);padding:42px 34px 56px;position:relative;overflow:hidden;transition:background .35s;cursor:none;}
+.sc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transform-origin:left;transition:transform .4s;}
+.sc:hover{background:var(--card-h);}
+.sc:hover::after{transform:scaleX(1);}
+.si{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:22px;transition:transform .3s;}
+.sc:hover .si{transform:scale(1.1) rotate(-5deg);}
+.si.c1{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.15);}
+.si.c2{background:rgba(123,94,167,.15);border:1px solid rgba(123,94,167,.2);}
+.si.c3{background:rgba(240,192,96,.1);border:1px solid rgba(240,192,96,.15);}
+.si.c4{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.15);}
+.si.c5{background:rgba(100,255,150,.1);border:1px solid rgba(100,255,150,.15);}
+.si.c6{background:rgba(150,100,255,.1);border:1px solid rgba(150,100,255,.15);}
+.sc h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:12px;letter-spacing:-.3px;}
+.sc p{font-size:14px;color:var(--muted);line-height:1.75;font-weight:300;}
+.sa{position:absolute;bottom:28px;right:28px;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);transition:all .3s;}
+.sc:hover .sa{border-color:var(--accent);color:var(--accent);transform:rotate(45deg);background:rgba(0,229,255,.08);}
+
+/* ABOUT */
+.ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.ab-vis{position:relative;height:580px;}
+.img-f{position:absolute;inset:0;border-radius:24px;overflow:hidden;border:1px solid var(--border);}
+.img-f img{width:100%;height:100%;object-fit:cover;filter:brightness(.75) saturate(.85);transition:filter .5s,transform .6s;}
+.img-f:hover img{filter:brightness(.9) saturate(1);transform:scale(1.04);}
+.img-ov{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,255,.05) 0%,transparent 50%),linear-gradient(to bottom,transparent 50%,rgba(5,8,16,.7) 100%);}
+.ab-bar{position:absolute;top:32px;right:-12px;width:5px;height:120px;background:linear-gradient(to bottom,var(--accent),var(--accent2));border-radius:3px;}
+.ab-chips{position:absolute;bottom:28px;left:28px;display:flex;gap:12px;flex-wrap:wrap;}
+.ch{background:rgba(5,8,16,.9);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 18px;backdrop-filter:blur(16px);}
+.ch .cn2{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;background:linear-gradient(135deg,var(--accent),#70c8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ch .cl{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3;}
+.ab-txt .stit{margin-bottom:20px;}
+.ab-txt p{font-size:16px;color:var(--muted);line-height:1.85;margin-bottom:18px;font-weight:300;}
+.t-cld{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px;}
+.tp{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:100px;padding:8px 18px;font-size:12px;font-weight:600;color:var(--muted);transition:all .3s;cursor:none;letter-spacing:.03em;}
+.tp:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,.07);transform:translateY(-2px);}
+
+/* PROCESS */
+.pr-bg{background:var(--bg2);}
+.pr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:72px;position:relative;}
+.pr-line{position:absolute;top:36px;left:12.5%;right:12.5%;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--accent),var(--border),transparent);}
+.ps{text-align:center;position:relative;z-index:1;padding:8px;transition:transform .3s;}
+.ps:hover{transform:translateY(-6px);}
+.pc{width:72px;height:72px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin:0 auto 28px;background:var(--bg2);color:var(--muted);transition:all .4s;position:relative;z-index:1;}
+.ps:hover .pc{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,.08);box-shadow:var(--glow);}
+.ps h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:12px;}
+.ps p{font-size:14px;color:var(--muted);line-height:1.7;font-weight:300;}
+
+/* PROJECTS */
+.pj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:64px;}
+.pjc{border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--border);cursor:none;transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s;}
+.pjc:hover{transform:translateY(-8px);box-shadow:0 40px 100px rgba(0,0,0,.5);}
+.pjc.w{grid-column:span 2;}
+.pi{overflow:hidden;position:relative;}
+.pi img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.16,1,.3,1);filter:brightness(.7) saturate(.85);}
+.pjc:hover .pi img{transform:scale(1.07);}
+.pjc.w .pi{height:440px;}
+.pjc:not(.w) .pi{height:280px;}
+.po{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,rgba(5,8,16,.97) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:32px;}
+.ptags{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.ptag{background:rgba(0,229,255,.13);border:1px solid rgba(0,229,255,.25);color:var(--accent);padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+.po h3{font-family:'Syne',sans-serif;font-size:clamp(18px,2.5vw,26px);font-weight:800;letter-spacing:-.5px;margin-bottom:8px;}
+.po p{font-size:14px;color:rgba(232,236,245,.55);line-height:1.6;font-weight:300;}
+.par{position:absolute;top:22px;right:22px;width:38px;height:38px;border-radius:50%;background:rgba(5,8,16,.8);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px;transition:all .3s;transform:rotate(45deg);opacity:0;}
+.pjc:hover .par{opacity:1;border-color:var(--accent);color:var(--accent);}
+
+/* TESTIMONIALS */
+.ts-bg{background:var(--bg2);}
+.ts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px;}
+.tc2{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;position:relative;transition:all .4s;cursor:none;}
+.tc2:hover{border-color:rgba(0,229,255,.22);box-shadow:0 20px 60px rgba(0,0,0,.35);transform:translateY(-5px);background:var(--card-h);}
+.qm{font-size:52px;color:var(--accent);opacity:.15;font-family:Georgia,serif;line-height:1;margin-bottom:16px;}
+.tc2>p{font-size:15px;color:rgba(232,236,245,.75);line-height:1.85;font-weight:300;font-style:italic;margin-bottom:28px;}
+.ta{display:flex;align-items:center;gap:14px;}
+.av{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid var(--border);flex-shrink:0;}
+.av img{width:100%;height:100%;object-fit:cover;}
+.an{font-weight:700;font-size:15px;}
+.ar{font-size:13px;color:var(--muted);margin-top:2px;}
+.ts{position:absolute;top:32px;right:32px;color:var(--gold);font-size:13px;letter-spacing:2px;}
+
+/* CTA BANNER */
+.cta-wrap{padding:0 60px 80px;}
+.cta-box{border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(135deg,#090f1f,#0f1a2e,#0a1120);border:1px solid rgba(0,229,255,.15);padding:72px;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;}
+.cta-box::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 10% 50%,rgba(0,229,255,.07),transparent),radial-gradient(ellipse 40% 60% at 90% 50%,rgba(123,94,167,.1),transparent);}
+.cta-box::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.cta-t{position:relative;z-index:1;}
+.cta-t h2{font-family:'Syne',sans-serif;font-size:clamp(26px,3.5vw,46px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:12px;}
+.cta-t p{font-size:17px;color:var(--muted);font-weight:300;}
+.cta-a{position:relative;z-index:1;display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+
+/* CONTACT */
+.ct-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:80px;align-items:start;}
+.ct-lhs .stit{margin-bottom:20px;}
+.ct-lhs>p{font-size:16px;color:var(--muted);line-height:1.85;font-weight:300;margin-bottom:48px;}
+.cd{display:flex;align-items:flex-start;gap:16px;padding:20px 0;border-bottom:1px solid var(--border);}
+.cd:last-child{border-bottom:none;}
+.ci{width:46px;height:46px;border-radius:12px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.15);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:all .3s;}
+.cd:hover .ci{background:rgba(0,229,255,.15);box-shadow:var(--glow);}
+.ci-t strong{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:rgba(232,236,245,.6);text-transform:uppercase;letter-spacing:.06em;}
+.ci-t a,.ci-t span{font-size:15px;color:var(--text);font-weight:500;transition:color .2s;}
+.ci-t a:hover{color:var(--accent);}
+/* form */
+.ct-form{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:48px;}
+.fg{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.fg:last-child{margin-bottom:0;}
+.fg label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.fg input,.fg textarea,.fg select{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;resize:none;transition:border-color .3s,box-shadow .3s,background .3s;cursor:none;width:100%;}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(122,133,160,.4);}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(0,229,255,.5);box-shadow:0 0 0 3px rgba(0,229,255,.07);background:rgba(0,229,255,.03);}
+.fg select option{background:#0b1224;color:var(--text);}
+.fg textarea{min-height:130px;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.form-ft{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:24px;}
+.f-note{font-size:12px;color:var(--muted);}
+.btn-sub{background:linear-gradient(135deg,var(--accent),#009ab8);color:#000;border:none;padding:16px 36px;border-radius:10px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;cursor:none;transition:all .3s;letter-spacing:.03em;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+.btn-sub:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(0,229,255,.45);}
+.btn-sub.sent{background:linear-gradient(135deg,#28c840,#1a9e30);color:#fff;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);background:var(--bg);padding:60px;}
+.ft-top{display:flex;justify-content:space-between;align-items:flex-start;gap:60px;margin-bottom:48px;flex-wrap:wrap;}
+.ft-brand .logo{margin-bottom:14px;}
+.ft-brand p{font-size:14px;color:var(--muted);max-width:260px;line-height:1.7;}
+.ft-cols{display:flex;gap:60px;flex-wrap:wrap;}
+.ft-col h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text);margin-bottom:20px;}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.ft-col ul a{font-size:14px;color:var(--muted);transition:color .2s;display:inline-block;}
+.ft-col ul a:hover{color:var(--accent);}
+.ft-btm{display:flex;justify-content:space-between;align-items:center;padding-top:32px;border-top:1px solid var(--border);flex-wrap:wrap;gap:20px;}
+.ft-btm p{font-size:13px;color:var(--muted);}
+.soc-row{display:flex;gap:10px;}
+.sb{width:38px;height:38px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--muted);transition:all .3s;cursor:none;text-decoration:none;}
+.sb:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,229,255,.08);transform:translateY(-2px);}
+
+/* BACK TO TOP */
+.btt{position:fixed;bottom:30px;right:30px;width:46px;height:46px;border-radius:12px;background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.3);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--accent);cursor:none;transition:all .3s;opacity:0;transform:translateY(16px);z-index:100;}
+.btt.vi{opacity:1;transform:translateY(0);}
+.btt:hover{background:rgba(0,229,255,.22);box-shadow:var(--glow);transform:translateY(-2px);}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  section{padding:90px 40px;}
+  nav{padding:0 40px;}
+  .hero{padding:calc(var(--nav-h) + 30px) 40px 70px;}
+  .hero-inner{grid-template-columns:1fr;}
+  .hero-vis{display:none;}
+  .scroll-hint{left:40px;}
+  .cta-wrap{padding:0 40px 60px;}
+  .ab-grid{grid-template-columns:1fr;gap:48px;}
+  .ab-vis{height:420px;}
+  .ct-grid{grid-template-columns:1fr;gap:48px;}
+  footer{padding:48px 40px;}
+}
+@media(max-width:900px){
+  .nav-links,.btn-nav{display:none;}
+  .ham{display:flex;}
+  .mob-nav{display:block;}
+  .svc-grid{grid-template-columns:repeat(2,1fr);}
+  .pr-grid{grid-template-columns:repeat(2,1fr);}
+  .pr-line{display:none;}
+  .ts-grid{grid-template-columns:repeat(2,1fr);}
+  .pj-grid{grid-template-columns:1fr;}
+  .pjc.w{grid-column:span 1;}
+  .pjc.w .pi{height:300px;}
+  .ft-top{flex-direction:column;}
+  .cta-box{padding:48px 40px;}
+}
+@media(max-width:640px){
+  :root{--nav-h:68px;}
+  section{padding:70px 20px;}
+  nav{padding:0 20px;}
+  .hero{padding:calc(var(--nav-h) + 20px) 20px 60px;}
+  .hero h1{letter-spacing:-1.5px;}
+  .hero-cta{flex-direction:column;align-items:flex-start;}
+  .hero-metrics{gap:18px;}
+  .m-div{display:none;}
+  .scroll-hint{left:20px;}
+  .svc-grid{grid-template-columns:1fr;}
+  .svc-hdr{flex-direction:column;align-items:flex-start;}
+  .pr-grid{grid-template-columns:1fr;}
+  .ts-grid{grid-template-columns:1fr;}
+  .fg-row{grid-template-columns:1fr;}
+  .ct-form{padding:28px 20px;}
+  .ft-cols{gap:32px;}
+  .ft-btm{flex-direction:column;text-align:center;}
+  .cta-wrap{padding:0 20px 60px;}
+  .cta-box{padding:36px 24px;flex-direction:column;}
+  .cta-a .btn-p,.cta-a .btn-g{width:100%;justify-content:center;}
+  footer{padding:40px 20px;}
+  .btt{bottom:20px;right:20px;}
+  .ab-chips{gap:8px;}
+}
+@media(max-width:400px){
+  .ch{padding:12px 14px;}
+  .ch .cn2{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="cursor-dot" id="cd"></div>
+<div class="cursor-ring" id="cr"></div>
+<button class="btt" id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo">
+    <div class="logo-icon">TC</div>
+    TC<span class="sol">Solution</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="btn-nav" id="navQuote">Get a Quote</button>
+  <button class="ham" id="ham" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mob-nav" id="mobNav">
+  <ul>
+    <li><a href="#services" class="mc">Services</a></li>
+    <li><a href="#about" class="mc">About</a></li>
+    <li><a href="#projects" class="mc">Projects</a></li>
+    <li><a href="#process" class="mc">Process</a></li>
+    <li><a href="#testimonials" class="mc">Clients</a></li>
+    <li><a href="#contact" class="mc">Contact</a></li>
+  </ul>
+  <button class="mob-cta" id="mobQuote">✉ Get a Quote — Email Us</button>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge"><span class="dot"></span>Open for projects · 2026</div>
+      <h1>
+        <span class="line">Building</span>
+        <span class="line ag">Digital Futures</span>
+        <span class="line">That Matter</span>
+      </h1>
+      <p class="hero-p">TC Solution crafts high-performance software, apps, and digital experiences that drive real growth. From MVP to enterprise scale — we engineer what's next.</p>
+      <div class="hero-cta">
+        <button class="btn-p" id="heroView">View Our Work →</button>
+        <button class="btn-g" id="heroStart">Start a Project <span class="ca">→</span></button>
+      </div>
+      <div class="hero-metrics">
+        <div>
+          <div class="m-num" id="m1">200<span>+</span></div>
+          <div class="m-lbl">Projects Shipped</div>
+        </div>
+        <div class="m-div"></div>
+        <div>
+          <div class="m-num" id="m2">98<span>%</span></div>
+          <div class="m-lbl">Client Satisfaction</div>
+        </div>
+        <div class="m-div"></div>
+        <div>
+          <div class="m-num" id="m3">8<span>+</span></div>
+          <div class="m-lbl">Years Excellence</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-vis">
+      <div class="code-card">
+        <div class="code-hdr">
+          <div class="c-dots"><span></span><span></span><span></span></div>
+          <div class="c-title">tc-solution.ts</div>
+        </div>
+        <div class="cl"><span class="cn">01</span><span class="cm">// Engineering excellence since 2016</span></div>
+        <div class="cl"><span class="cn">02</span></div>
+        <div class="cl"><span class="cn">03</span><span class="kw">interface</span> <span class="ob">Solution</span> <span class="pu">{</span></div>
+        <div class="cl"><span class="cn">04</span>&nbsp;&nbsp;<span class="fn">quality</span><span class="pu">:</span> <span class="str">"enterprise"</span><span class="pu">;</span></div>
+        <div class="cl"><span class="cn">05</span>&nbsp;&nbsp;<span class="fn">delivery</span><span class="pu">:</span> <span class="str">"on-time"</span><span class="pu">;</span></div>
+        <div class="cl"><span class="cn">06</span>&nbsp;&nbsp;<span class="fn">scale</span><span class="pu">:</span> <span class="str">"unlimited"</span><span class="pu">;</span></div>
+        <div class="cl"><span class="cn">07</span><span class="pu">}</span></div>
+        <div class="cl"><span class="cn">08</span></div>
+        <div class="cl"><span class="cn">09</span><span class="kw">const</span> <span class="fn">build</span> <span class="pu">=</span> <span class="kw">async</span><span class="pu">(</span><span class="ob">client</span><span class="pu">)</span> <span class="pu">=&gt;</span> <span class="pu">{</span></div>
+        <div class="cl"><span class="cn">10</span>&nbsp;&nbsp;<span class="kw">return</span> <span class="fn">launch</span><span class="pu">(</span><span class="str">"🚀"</span><span class="pu">);</span></div>
+        <div class="cl"><span class="cn">11</span><span class="pu">};</span><span class="cur"></span></div>
+      </div>
+      <div class="tech-strip">
+        <span class="tb">React</span><span class="tb">Node.js</span>
+        <span class="tb">Python</span><span class="tb">AWS</span>
+        <span class="tb">Flutter</span><span class="tb">AI/ML</span>
+      </div>
+      <div class="sp p1"><div class="sn">200+</div><div class="sl">Projects Done</div></div>
+      <div class="sp p2"><div class="sn">98%</div><div class="sl">Satisfaction</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="s-mouse"></div><span>Scroll to explore</span></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq-sec">
+  <div class="mq-track">
+    <div class="mq-item">Web Development<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Mobile Apps<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Cloud Architecture<span class="mq-sep">◆</span></div>
+    <div class="mq-item">AI Integration<span class="mq-sep">◆</span></div>
+    <div class="mq-item">DevOps & CI/CD<span class="mq-sep">◆</span></div>
+    <div class="mq-item">UI/UX Design<span class="mq-sep">◆</span></div>
+    <div class="mq-item">API Development<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Blockchain<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Cybersecurity<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Web Development<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Mobile Apps<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Cloud Architecture<span class="mq-sep">◆</span></div>
+    <div class="mq-item">AI Integration<span class="mq-sep">◆</span></div>
+    <div class="mq-item">DevOps & CI/CD<span class="mq-sep">◆</span></div>
+    <div class="mq-item">UI/UX Design<span class="mq-sep">◆</span></div>
+    <div class="mq-item">API Development<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Blockchain<span class="mq-sep">◆</span></div>
+    <div class="mq-item">Cybersecurity<span class="mq-sep">◆</span></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="svc-bg" id="services">
+  <div class="svc-hdr rv">
+    <div>
+      <div class="stag">What We Do</div>
+      <h2 class="stit">Services Built<br>for Scale</h2>
+    </div>
+    <p class="ssub" style="max-width:300px">From concept to production — we cover every layer of software development.</p>
+  </div>
+  <div class="svc-grid rv">
+    <div class="sc"><div class="si c1">🌐</div><h3>Web Development</h3><p>Blazing-fast, SEO-optimized web apps with React, Next.js, and modern stacks that grow with your business.</p><div class="sa">→</div></div>
+    <div class="sc"><div class="si c2">📱</div><h3>Mobile Apps</h3><p>Cross-platform iOS & Android apps with native performance via React Native and Flutter.</p><div class="sa">→</div></div>
+    <div class="sc"><div class="si c3">☁️</div><h3>Cloud & DevOps</h3><p>AWS, GCP & Azure architecture, automated CI/CD, Kubernetes, and infrastructure-as-code.</p><div class="sa">→</div></div>
+    <div class="sc"><div class="si c4">🤖</div><h3>AI & Machine Learning</h3><p>Custom ML models, LLM integrations, and data pipelines transforming data into business intelligence.</p><div class="sa">→</div></div>
+    <div class="sc"><div class="si c5">🔒</div><h3>Cybersecurity</h3><p>Penetration testing, audits, and robust auth systems that protect your data and ensure compliance.</p><div class="sa">→</div></div>
+    <div class="sc"><div class="si c6">🎨</div><h3>UI/UX Design</h3><p>User-centered design systems, interactive prototypes, and Figma-to-code workflows that convert.</p><div class="sa">→</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="padding:110px 60px;">
+  <div class="ab-grid">
+    <div class="ab-vis rv">
+      <div class="img-f">
+        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=900&q=80" alt="TC Solution Team" loading="lazy">
+        <div class="img-ov"></div>
+      </div>
+      <div class="ab-bar"></div>
+      <div class="ab-chips">
+        <div class="ch"><div class="cn2">8+</div><div class="cl">Years of<br>Excellence</div></div>
+        <div class="ch"><div class="cn2">50+</div><div class="cl">Expert<br>Engineers</div></div>
+        <div class="ch"><div class="cn2">30+</div><div class="cl">Countries<br>Served</div></div>
+      </div>
+    </div>
+    <div class="ab-txt rv">
+      <div class="stag">Who We Are</div>
+      <h2 class="stit">Engineering Excellence,<br>Delivered.</h2>
+      <p>TC Solution is a full-service software development company built on one belief: great technology should be invisible — it just works. We partner with startups, scale-ups, and enterprises to build software that drives real impact.</p>
+      <p>Our team of 50+ engineers, designers, and product thinkers brings deep expertise across the full tech stack. We don't just write code — we architect solutions that scale, perform, and evolve with your business.</p>
+      <p>Headquartered in Bawal, Haryana, we've shipped products reaching millions worldwide, processed billions in transactions, and transformed entire industries.</p>
+      <div class="t-cld">
+        <span class="tp">React/Next.js</span><span class="tp">Node.js</span><span class="tp">Python</span>
+        <span class="tp">Go</span><span class="tp">Rust</span><span class="tp">AWS</span>
+        <span class="tp">Kubernetes</span><span class="tp">PostgreSQL</span><span class="tp">Redis</span>
+        <span class="tp">TypeScript</span><span class="tp">Flutter</span><span class="tp">TensorFlow</span>
+        <span class="tp">GraphQL</span><span class="tp">Docker</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="pr-bg" id="process">
+  <div class="rv" style="text-align:center;max-width:600px;margin:0 auto">
+    <div class="stag">How We Work</div>
+    <h2 class="stit">Our Development<br>Process</h2>
+    <p class="ssub" style="margin:0 auto">A proven framework taking your idea from concept to production with precision and speed.</p>
+  </div>
+  <div class="pr-grid">
+    <div class="pr-line"></div>
+    <div class="ps rv"><div class="pc">01</div><h3>Discovery & Strategy</h3><p>Deep dive into requirements, market landscape, and technical constraints to define a clear product roadmap.</p></div>
+    <div class="ps rv" style="transition-delay:.15s"><div class="pc">02</div><h3>Design & Prototype</h3><p>Wireframes, design systems, and interactive prototypes validated with real users before code is written.</p></div>
+    <div class="ps rv" style="transition-delay:.3s"><div class="pc">03</div><h3>Build & Iterate</h3><p>Agile sprints with weekly demos, CI/CD, and transparent communication throughout the build.</p></div>
+    <div class="ps rv" style="transition-delay:.45s"><div class="pc">04</div><h3>Launch & Scale</h3><p>Production deployment, monitoring, and ongoing support ensuring your product thrives at any scale.</p></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" style="padding:110px 60px;">
+  <div class="rv">
+    <div class="stag">Our Work</div>
+    <h2 class="stit">Selected Projects</h2>
+    <p class="ssub">A glimpse at products and platforms built for ambitious clients worldwide.</p>
+  </div>
+  <div class="pj-grid">
+    <div class="pjc w rv">
+      <div class="pi"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1400&q=80" alt="NexaBank" loading="lazy"><div class="po"><div class="ptags"><span class="ptag">FinTech</span><span class="ptag">React</span><span class="ptag">AI/ML</span></div><h3>NexaBank — Smart Banking Platform</h3><p>Complete digital banking ecosystem serving 2M+ users with real-time analytics and AI fraud detection.</p></div></div>
+      <div class="par">↗</div>
+    </div>
+    <div class="pjc rv">
+      <div class="pi"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&q=80" alt="CartX" loading="lazy"><div class="po"><div class="ptags"><span class="ptag">E-Commerce</span><span class="ptag">Next.js</span></div><h3>CartX — Commerce Engine</h3><p>Platform handling $500M+ annual GMV with 99.99% uptime.</p></div></div>
+      <div class="par">↗</div>
+    </div>
+    <div class="pjc rv" style="transition-delay:.15s">
+      <div class="pi"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80" alt="MediSync" loading="lazy"><div class="po"><div class="ptags"><span class="ptag">HealthTech</span><span class="ptag">Flutter</span></div><h3>MediSync — Patient Platform</h3><p>HIPAA-compliant telehealth connecting 50K+ patients across 12 countries.</p></div></div>
+      <div class="par">↗</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="ts-bg" id="testimonials">
+  <div class="rv" style="text-align:center;max-width:560px;margin:0 auto">
+    <div class="stag">Client Love</div>
+    <h2 class="stit">What Our Clients<br>Say</h2>
+  </div>
+  <div class="ts-grid">
+    <div class="tc2 rv"><div class="ts">★★★★★</div><div class="qm">"</div><p>TC Solution transformed our legacy system into a modern, scalable platform in just 6 months. Technical depth and communication were outstanding.</p><div class="ta"><div class="av"><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&q=80" alt="David Chen"></div><div><div class="an">David Chen</div><div class="ar">CTO, NexaBank</div></div></div></div>
+    <div class="tc2 rv" style="transition-delay:.15s"><div class="ts">★★★★★</div><div class="qm">"</div><p>TC Solution stands apart — they think like product owners, not just coders. Our mobile app shipped on time and under budget.</p><div class="ta"><div class="av"><img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=100&q=80" alt="Sarah Mitchell"></div><div><div class="an">Sarah Mitchell</div><div class="ar">CEO, CartX</div></div></div></div>
+    <div class="tc2 rv" style="transition-delay:.3s"><div class="ts">★★★★★</div><div class="qm">"</div><p>The AI features TC Solution built reduced our manual work by 70%. Their ML team understood our domain and delivered beyond expectations.</p><div class="ta"><div class="av"><img src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=100&q=80" alt="Dr. Priya Sharma"></div><div><div class="an">Dr. Priya Sharma</div><div class="ar">Founder, MediSync</div></div></div></div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-wrap">
+  <div class="cta-box rv">
+    <div class="cta-t">
+      <h2>Ready to build something<br><span style="color:var(--accent)">extraordinary?</span></h2>
+      <p>Let's turn your idea into a product millions will love.</p>
+    </div>
+    <div class="cta-a">
+      <button class="btn-p" id="ctaEmail">✉ Email Us Now</button>
+      <button class="btn-g" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Use Contact Form <span class="ca">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact" style="padding:100px 60px 120px;">
+  <div class="ct-grid">
+    <div class="ct-lhs rv">
+      <div class="stag">Get In Touch</div>
+      <h2 class="stit">Let's Build<br>Something<br>Great Together</h2>
+      <p>Tell us about your project and we'll respond within 24 hours with a detailed proposal and timeline.</p>
+      <div class="cd"><div class="ci">📧</div><div class="ci-t"><strong>Email Us</strong><a href="mailto:tcsolutionbyprem@gmail.com">tcsolutionbyprem@gmail.com</a></div></div>
+      <div class="cd"><div class="ci">📞</div><div class="ci-t"><strong>Call Us</strong><a href="tel:+918932062683">+91 89320 62683</a></div></div>
+      <div class="cd"><div class="ci">📍</div><div class="ci-t"><strong>Headquarters</strong><span>Bawal, Rewari · Haryana · India</span></div></div>
+      <div class="cd"><div class="ci">⚡</div><div class="ci-t"><strong>Response Time</strong><span>Within 24 hours, guaranteed</span></div></div>
+    </div>
+    <div class="ct-form rv" style="transition-delay:.2s">
+      <div class="fg-row">
+        <div class="fg"><label>First Name</label><input type="text" id="fN" placeholder="Prem"></div>
+        <div class="fg"><label>Last Name</label><input type="text" id="lN" placeholder="Sharma"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Email Address</label><input type="email" id="fE" placeholder="you@company.com"></div>
+        <div class="fg"><label>Phone (optional)</label><input type="tel" id="fP" placeholder="+91 XXXXX XXXXX"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Company</label><input type="text" id="fC" placeholder="Your company"></div>
+        <div class="fg"><label>Budget Range</label>
+          <select id="fB">
+            <option value="" disabled selected>Select budget</option>
+            <option>Under ₹1 Lakh</option><option>₹1L – ₹5L</option>
+            <option>₹5L – ₹20L</option><option>₹20L – ₹1Cr</option>
+            <option>₹1Cr+</option><option>Let's discuss</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label>Project Type</label>
+        <select id="fS">
+          <option value="" disabled selected>Select a service</option>
+          <option>Web Application</option><option>Mobile App (iOS/Android)</option>
+          <option>Cloud Infrastructure & DevOps</option><option>AI / Machine Learning</option>
+          <option>UI/UX Design</option><option>Full Product Build (MVP)</option>
+          <option>Cybersecurity Audit</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Tell Us About Your Project</label><textarea id="fM" placeholder="Describe your project, goals, timeline, and any specific requirements..."></textarea></div>
+      <div class="form-ft">
+        <span class="f-note">🔒 Your info is private and never shared.</span>
+        <button class="btn-sub" id="formBtn">Send via Gmail →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-top">
+    <div class="ft-brand">
+      <div class="logo" style="font-size:20px;margin-bottom:14px">
+        <div class="logo-icon" style="width:34px;height:34px;font-size:12px">TC</div>
+        TC<span class="sol">Solution</span>
+      </div>
+      <p>Building high-performance digital products from Haryana, India — serving clients worldwide.</p>
+    </div>
+    <div class="ft-cols">
+      <div class="ft-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Web Development</a></li>
+          <li><a href="#services">Mobile Apps</a></li>
+          <li><a href="#services">Cloud & DevOps</a></li>
+          <li><a href="#services">AI & ML</a></li>
+          <li><a href="#services">UI/UX Design</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#projects">Portfolio</a></li>
+          <li><a href="#process">Our Process</a></li>
+          <li><a href="#testimonials">Clients</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:tcsolutionbyprem@gmail.com">tcsolutionbyprem@gmail.com</a></li>
+          <li><a href="tel:+918932062683">+91 89320 62683</a></li>
+          <li><a href="#contact">Bawal, Rewari, Haryana</a></li>
+          <li><a href="#contact">Get a Quote →</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ft-btm">
+    <p>© 2026 TC Solution. All rights reserved. Built with ❤️ in India.</p>
+    <div class="soc-row">
+      <a class="sb" href="mailto:tcsolutionbyprem@gmail.com" title="Email">✉</a>
+      <a class="sb" href="#" title="LinkedIn">in</a>
+      <a class="sb" href="#" title="Twitter">𝕏</a>
+      <a class="sb" href="#" title="GitHub">⌥</a>
+      <a class="sb" href="#" title="Instagram">◉</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const EMAIL = 'tcsolutionbyprem@gmail.com';
+
+/* === GMAIL REDIRECT === */
+function gmail(subj, body) {
+  const s = encodeURIComponent(subj);
+  const b = encodeURIComponent(body);
+  window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${s}&body=${b}`, '_blank');
+}
+
+function defaultQuote(src) {
+  gmail(
+    'Project Enquiry — TC Solution',
+    `Hi TC Solution Team,\n\nI found your website and I'm interested in discussing a project.\n\nPlease get in touch at your earliest convenience.\n\nSource: ${src}\n\nBest regards,`
+  );
+}
+
+/* Button wiring */
+document.getElementById('navQuote').onclick = () => defaultQuote('Nav Button');
+document.getElementById('heroStart').onclick = () => defaultQuote('Hero Section');
+document.getElementById('mobQuote').onclick = () => defaultQuote('Mobile Nav');
+document.getElementById('ctaEmail').onclick = () => defaultQuote('CTA Banner');
+document.getElementById('heroView').onclick = () => document.getElementById('projects').scrollIntoView({behavior:'smooth'});
+
+/* Form submit → Gmail */
+document.getElementById('formBtn').onclick = function() {
+  const fn = document.getElementById('fN').value.trim();
+  const ln = document.getElementById('lN').value.trim();
+  const em = document.getElementById('fE').value.trim();
+  const ph = document.getElementById('fP').value.trim();
+  const co = document.getElementById('fC').value.trim();
+  const bu = document.getElementById('fB').value;
+  const sv = document.getElementById('fS').value;
+  const ms = document.getElementById('fM').value.trim();
+
+  /* Basic validation */
+  let ok = true;
+  if (!em) { document.getElementById('fE').style.borderColor='rgba(255,100,100,.7)'; ok=false; }
+  if (!ms) { document.getElementById('fM').style.borderColor='rgba(255,100,100,.7)'; ok=false; }
+  if (!ok) { setTimeout(()=>{ document.getElementById('fE').style.borderColor=''; document.getElementById('fM').style.borderColor=''; },3000); return; }
+
+  const subj = `Project Enquiry from ${fn||'Visitor'} ${ln} — TC Solution`;
+  const body =
+`Hello TC Solution,
+
+I'm reaching out about a new project.
+
+══════════════════════════
+  CLIENT DETAILS
+══════════════════════════
+Name    : ${fn} ${ln}
+Email   : ${em}
+Phone   : ${ph||'Not provided'}
+Company : ${co||'Not provided'}
+
+══════════════════════════
+  PROJECT DETAILS
+══════════════════════════
+Service : ${sv||'Not specified'}
+Budget  : ${bu||'Not specified'}
+
+Message:
+${ms}
+
+══════════════════════════
+
+Looking forward to hearing from you!
+
+Best regards,
+${fn} ${ln}`;
+
+  gmail(subj, body);
+
+  const btn = this;
+  btn.classList.add('sent');
+  btn.textContent = '✓ Opening Gmail...';
+  setTimeout(() => { btn.classList.remove('sent'); btn.textContent = 'Send via Gmail →'; }, 4000);
+};
+
+/* Reset border on input */
+['fE','fM'].forEach(id => document.getElementById(id)?.addEventListener('input', function(){ this.style.borderColor=''; }));
+
+/* === HAMBURGER === */
+let menuOpen = false;
+const ham = document.getElementById('ham');
+const mobNav = document.getElementById('mobNav');
+ham.onclick = () => {
+  menuOpen = !menuOpen;
+  ham.classList.toggle('open', menuOpen);
+  mobNav.classList.toggle('open', menuOpen);
+};
+document.querySelectorAll('.mc').forEach(a => a.addEventListener('click', () => {
+  menuOpen = false; ham.classList.remove('open'); mobNav.classList.remove('open');
+}));
+
+/* === NAVBAR SCROLL === */
+const navbar = document.getElementById('nav');
+const btt = document.getElementById('btt');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('sc', window.scrollY > 40);
+  btt.classList.toggle('vi', window.scrollY > 400);
+});
+
+/* === SCROLL REVEAL === */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('vi'); obs.unobserve(e.target); }});
+}, { threshold: 0.08, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+
+/* === CUSTOM CURSOR === */
+const cdot = document.getElementById('cd');
+const cring = document.getElementById('cr');
+let mx=0,my=0,rx=0,ry=0;
+if(window.matchMedia('(pointer:fine)').matches) {
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    cdot.style.left=mx+'px'; cdot.style.top=my+'px';
+  });
+  document.addEventListener('mousedown', () => cring.classList.add('c'));
+  document.addEventListener('mouseup', () => cring.classList.remove('c'));
+  const moveR = () => {
+    rx+=(mx-rx)*.13; ry+=(my-ry)*.13;
+    cring.style.left=rx+'px'; cring.style.top=ry+'px';
+    requestAnimationFrame(moveR);
+  };
+  moveR();
+  document.querySelectorAll('a,button,.sc,.pjc,.tc2,.tp,.btn-g,.sb').forEach(el => {
+    el.addEventListener('mouseenter', () => cring.classList.add('h'));
+    el.addEventListener('mouseleave', () => cring.classList.remove('h'));
+  });
+}
+
+/* === SMOOTH SCROLL === */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); }
+  });
+});
+
+/* === PARTICLES === */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, pts = [];
+const resize = () => { W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; };
+resize(); window.addEventListener('resize', resize);
+class Pt {
+  constructor(){ this.reset(); }
+  reset(){ this.x=Math.random()*W; this.y=Math.random()*H; this.r=Math.random()*1.4+.3; this.vx=(Math.random()-.5)*.28; this.vy=(Math.random()-.5)*.28; this.a=Math.random()*.35+.05; this.col=Math.random()>.7?'0,229,255':'140,170,255'; }
+  update(){ this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>W||this.y<0||this.y>H) this.reset(); }
+  draw(){ ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle=`rgba(${this.col},${this.a})`; ctx.fill(); }
+}
+for(let i=0;i<100;i++) pts.push(new Pt());
+const animP = () => { ctx.clearRect(0,0,W,H); pts.forEach(p=>{ p.update(); p.draw(); }); requestAnimationFrame(animP); };
+animP();
+
+/* === COUNTER ANIMATION === */
+function countUp(el, target, suf) {
+  let n=0; const step=target/70;
+  const t=setInterval(()=>{ n+=step; if(n>=target){ n=target; clearInterval(t); } el.innerHTML=Math.floor(n)+'<span>'+suf+'</span>'; },16);
+}
+const metObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ countUp(document.getElementById('m1'),200,'+'); countUp(document.getElementById('m2'),98,'%'); countUp(document.getElementById('m3'),8,'+'); metObs.disconnect(); }});
+},{threshold:.5});
+const met = document.querySelector('.hero-metrics');
+if(met) metObs.observe(met);
+</script>
+</body>
+</html>
